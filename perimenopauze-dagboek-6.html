@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Dagboek">
+<title>Perimenopauze dagboek</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --border: #E8E4DD;
+  --text: #1A1815;
+  --muted: #8A857C;
+  --accent: #C4634A;
+  --accent-light: #F5EBE7;
+  --teal: #3A7D6E;
+  --teal-light: #E4F0ED;
+  --purple: #6B5B8E;
+  --purple-light: #EDEBF5;
+  --amber: #B07A2A;
+  --amber-light: #F5EDD8;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.app-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.header-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 7px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.date-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.date-nav-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.date-nav-btn:active { background: var(--border); }
+
+.date-text {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.date-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.content { padding: 16px 20px 80px; }
+
+.section {
+  margin-bottom: 20px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-rose { background: var(--accent); }
+.dot-teal { background: var(--teal); }
+.dot-purple { background: var(--purple); }
+.dot-amber { background: var(--amber); }
+.dot-gray { background: var(--muted); }
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.field-hint {
+  font-weight: 300;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  padding: 6px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+
+.chip:active { transform: scale(0.96); }
+
+.chip.on-rose { background: var(--accent-light); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.chip.on-teal { background: var(--teal-light); border-color: var(--teal); color: var(--teal); font-weight: 500; }
+.chip.on-purple { background: var(--purple-light); border-color: var(--purple); color: var(--purple); font-weight: 500; }
+.chip.on-amber { background: var(--amber-light); border-color: var(--amber); color: var(--amber); font-weight: 500; }
+.chip.on-gray { background: var(--border); border-color: var(--muted); color: var(--text); font-weight: 500; }
+
+.scale-row {
+  display: flex;
+  gap: 6px;
+}
+
+.scale-btn {
+  flex: 1;
+  height: 38px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scale-btn:active { transform: scale(0.96); }
+
+.scale-btn.on-rose { background: var(--accent); border-color: var(--accent); color: white; font-weight: 500; }
+.scale-btn.on-teal { background: var(--teal); border-color: var(--teal); color: white; font-weight: 500; }
+.scale-btn.on-purple { background: var(--purple); border-color: var(--purple); color: white; font-weight: 500; }
+.scale-btn.on-amber { background: var(--amber); border-color: var(--amber); color: white; font-weight: 500; }
+
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 2px;
+}
+
+.scale-labels span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+input[type=time], input[type=number] {
+  width: 100%;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  padding: 0 12px;
+  outline: none;
+  -webkit-appearance: none;
+}
+
+input[type=time]:focus, input[type=number]:focus {
+  border-color: var(--accent);
+}
+
+textarea {
+  width: 100%;
+  min-height: 80px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+  resize: none;
+  line-height: 1.5;
+}
+
+textarea:focus { border-color: var(--accent); }
+textarea::placeholder { color: var(--muted); }
+
+.save-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  padding: 12px 20px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.save-btn {
+  width: 100%;
+  height: 50px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.save-btn:active { transform: scale(0.98); background: #B05840; }
+.save-btn.saved { background: var(--teal); }
+
+.log-entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.log-date {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.log-cyclusdag {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.log-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.log-badge {
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.log-note {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.log-header { display: flex; align-items: flex-start; justify-content: space-between; }
+
+.del-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 0 0 8px;
+  line-height: 1;
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.empty-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.scores-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.score-badge {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.score-rose { background: var(--accent-light); color: var(--accent); }
+.score-teal { background: var(--teal-light); color: var(--teal); }
+.score-purple { background: var(--purple-light); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">Dagboek</div>
+  </div>
+  <div class="header-tabs">
+    <button class="tab-btn active" onclick="showTab('invullen')">Invullen</button>
+    <button class="tab-btn" onclick="showTab('logboek')">Logboek</button>
+  </div>
+</div>
+
+<div id="pane-invullen">
+  <div class="date-bar">
+    <button class="date-nav-btn" onclick="changeDate(-1)">&#8249;</button>
+    <div style="flex:1; text-align:center;">
+      <div class="date-text" id="date-label"></div>
+      <div class="date-sub" id="date-sub"></div>
+    </div>
+    <button class="date-nav-btn" onclick="changeDate(1)">&#8250;</button>
+  </div>
+
+  <div class="content" id="form-content">
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-rose"></div>
+        <div class="section-label">Cyclus</div>
+      </div>
+      <div class="card">
+        <div class="row2">
+          <div class="field">
+            <label class="field-label">Dag in cyclus <span class="field-hint">(dag 1 = menstruatie)</span></label>
+            <input type="number" id="cyclusdag" min="1" max="60" placeholder="bv. 14">
+          </div>
+          <div class="field">
+            <label class="field-label">Menstruatie</label>
+            <div class="chips">
+              <div class="chip" data-g="mens" data-v="geen" data-color="rose" data-single="1" onclick="toggleChip(this)">Geen</div>
+              <div class="chip" data-g="mens" data-v="licht" data-color="rose" data-single="1" onclick="toggleChip(this)">Licht</div>
+              <div class="chip" data-g="mens" data-v="matig" data-color="rose" data-single="1" onclick="toggleChip(this)">Matig</div>
+              <div class="chip" data-g="mens" data-v="hevig" data-color="rose" data-single="1" onclick="toggleChip(this)">Hevig</div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Cyclussymptomen</label>
+          <div class="chips">
+            <div class="chip" data-g="cycl" data-v="krampen" data-color="rose" onclick="toggleChip(this)">Krampen</div>
+            <div class="chip" data-g="cycl" data-v="spotting" data-color="rose" onclick="toggleChip(this)">Spotting</div>
+            <div class="chip" data-g="cycl" data-v="borstgevoeligheid" data-color="rose" onclick="toggleChip(this)">Borstgevoeligheid</div>
+            <div class="chip" data-g="cycl" data-v="opgeblazen" data-color="rose" onclick="toggleChip(this)">Opgeblazen gevoel</div>
+            <div class="chip" data-g="cycl" data-v="koud" data-color="rose" onclick="toggleChip(this)">Koud</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-teal"></div>
+        <div class="section-label">Slaap</div>
+      </div>
+      <div class="card">
+        <div class="row2" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Bedtijd</label>
+            <input type="time" id="bedtijd" value="23:00">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Wektijd</label>
+            <input type="time" id="wektijd" value="07:00">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Slaapkwaliteit</label>
+          <div class="scale-row" id="scale-slaap" data-color="teal"></div>
+          <div class="scale-labels"><span>slecht</span><span>uitstekend</span></div>
+        </div>
+        <div class="field">
+          <label class="field-label">Slaapverstoringen</label>
+          <div class="chips">
+            <div class="chip" data-g="slaap" data-v="wakker" data-color="teal" onclick="toggleChip(this)">Wakker geworden</div>
+            <div class="chip" data-g="slaap" data-v="zweten" data-color="teal" onclick="toggleChip(this)">Nachtzweten</div>
+            <div class="chip" data-g="slaap" data-v="opvliegers" data-color="teal" onclick="toggleChip(this)">Opvliegers</div>
+            <div class="chip" data-g="slaap" data-v="piekeren" data-color="teal" onclick="toggleChip(this)">Piekeren</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-rose"></div>
+        <div class="section-label">Fysiek</div>
+      </div>
+      <div class="card">
+        <div class="row2" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Energieniveau</label>
+            <div class="scale-row" id="scale-energie" data-color="rose"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Opvliegers</label>
+            <div class="chips">
+              <div class="chip" data-g="opvl" data-v="geen" data-color="rose" data-single="1" onclick="toggleChip(this)">Geen</div>
+              <div class="chip" data-g="opvl" data-v="1-3" data-color="rose" data-single="1" onclick="toggleChip(this)">1–3</div>
+              <div class="chip" data-g="opvl" data-v="4-7" data-color="rose" data-single="1" onclick="toggleChip(this)">4–7</div>
+              <div class="chip" data-g="opvl" data-v="8+" data-color="rose" data-single="1" onclick="toggleChip(this)">8+</div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Fysieke klachten</label>
+          <div class="chips">
+            <div class="chip" data-g="fys" data-v="hoofdpijn" data-color="rose" onclick="toggleChip(this)">Hoofdpijn</div>
+            <div class="chip" data-g="fys" data-v="gewrichtspijn" data-color="rose" onclick="toggleChip(this)">Gewrichtspijn</div>
+            <div class="chip" data-g="fys" data-v="spierpijn" data-color="rose" onclick="toggleChip(this)">Spierpijn</div>
+            <div class="chip" data-g="fys" data-v="urineverlies" data-color="rose" onclick="toggleChip(this)">Urineverlies</div>
+            <div class="chip" data-g="fys" data-v="vaginale droogheid" data-color="rose" onclick="toggleChip(this)">Vaginale droogheid</div>
+            <div class="chip" data-g="fys" data-v="hartkloppingen" data-color="rose" onclick="toggleChip(this)">Hartkloppingen</div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="field-label">Eczeem</label>
+            <div class="chips">
+              <div class="chip" data-g="eczeem" data-v="minder" data-color="teal" data-single="1" onclick="toggleChip(this)">Minder</div>
+              <div class="chip" data-g="eczeem" data-v="neutraal" data-color="gray" data-single="1" onclick="toggleChip(this)">Neutraal</div>
+              <div class="chip" data-g="eczeem" data-v="meer" data-color="rose" data-single="1" onclick="toggleChip(this)">Meer</div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Ontlasting</label>
+            <div class="chips">
+              <div class="chip" data-g="ontlasting" data-v="ja" data-color="teal" data-single="1" onclick="toggleChip(this)">Ja</div>
+              <div class="chip" data-g="ontlasting" data-v="nee" data-color="gray" data-single="1" onclick="toggleChip(this)">Nee</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-purple"></div>
+        <div class="section-label">Cognitief</div>
+      </div>
+      <div class="card">
+        <div class="row2" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Concentratie</label>
+            <div class="scale-row" id="scale-concentratie" data-color="purple"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Geheugen</label>
+            <div class="scale-row" id="scale-geheugen" data-color="purple"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Cognitieve klachten</label>
+          <div class="chips">
+            <div class="chip" data-g="cog" data-v="hersenmist" data-color="purple" onclick="toggleChip(this)">Hersenmist</div>
+            <div class="chip" data-g="cog" data-v="woordvinding" data-color="purple" onclick="toggleChip(this)">Woordvindingsproblemen</div>
+            <div class="chip" data-g="cog" data-v="vergeetachtig" data-color="purple" onclick="toggleChip(this)">Vergeetachtig</div>
+            <div class="chip" data-g="cog" data-v="moeite met plannen" data-color="purple" onclick="toggleChip(this)">Moeite met plannen</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-amber"></div>
+        <div class="section-label">Emotioneel</div>
+      </div>
+      <div class="card">
+        <div class="row2" style="margin-bottom:14px;">
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Stemming</label>
+            <div class="scale-row" id="scale-stemming" data-color="amber"></div>
+            <div class="scale-labels"><span>slecht</span><span>goed</span></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label class="field-label">Stressniveau</label>
+            <div class="scale-row" id="scale-stress" data-color="amber"></div>
+            <div class="scale-labels"><span>laag</span><span>hoog</span></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Emotionele klachten</label>
+          <div class="chips">
+            <div class="chip" data-g="emo" data-v="prikkelbaar" data-color="amber" onclick="toggleChip(this)">Prikkelbaar</div>
+            <div class="chip" data-g="emo" data-v="angstig" data-color="amber" onclick="toggleChip(this)">Angstig / onrustig</div>
+            <div class="chip" data-g="emo" data-v="somber" data-color="amber" onclick="toggleChip(this)">Somber</div>
+            <div class="chip" data-g="emo" data-v="emotioneel gevoelig" data-color="amber" onclick="toggleChip(this)">Emotioneel gevoelig</div>
+            <div class="chip" data-g="emo" data-v="weinig motivatie" data-color="amber" onclick="toggleChip(this)">Weinig motivatie</div>
+            <div class="chip" data-g="emo" data-v="goed in vel" data-color="amber" onclick="toggleChip(this)">Goed in vel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-gray"></div>
+        <div class="section-label">Leefstijl</div>
+      </div>
+      <div class="card">
+        <div class="field">
+          <label class="field-label">Beweging</label>
+          <div class="chips">
+            <div class="chip" data-g="bew" data-v="geen" data-color="gray" data-single="1" onclick="toggleChip(this)">Geen</div>
+            <div class="chip" data-g="bew" data-v="wandelen" data-color="gray" onclick="toggleChip(this)">Wandelen</div>
+            <div class="chip" data-g="bew" data-v="fietsen" data-color="gray" onclick="toggleChip(this)">Fietsen</div>
+            <div class="chip" data-g="bew" data-v="sporten" data-color="gray" onclick="toggleChip(this)">Sporten</div>
+            <div class="chip" data-g="bew" data-v="yoga" data-color="gray" onclick="toggleChip(this)">Yoga</div>
+            <div class="chip" data-g="bew" data-v="tuinieren" data-color="gray" onclick="toggleChip(this)">Tuinieren</div>
+          </div>
+        </div>
+        <div class="field">
+            <label class="field-label">Alcohol</label>
+            <div class="chips">
+              <div class="chip" data-g="alc" data-v="geen" data-color="gray" data-single="1" onclick="toggleChip(this)">Geen</div>
+              <div class="chip" data-g="alc" data-v="1 glas" data-color="gray" data-single="1" onclick="toggleChip(this)">1 glas</div>
+              <div class="chip" data-g="alc" data-v="2+" data-color="gray" data-single="1" onclick="toggleChip(this)">2+</div>
+            </div>
+          </div>
+        <div class="row2">
+          <div class="field">
+            <label class="field-label">Koffie (kopjes)</label>
+            <div class="chips">
+              <div class="chip" data-g="koffie" data-v="0" data-color="gray" data-single="1" onclick="toggleChip(this)">0</div>
+              <div class="chip" data-g="koffie" data-v="1" data-color="gray" data-single="1" onclick="toggleChip(this)">1</div>
+              <div class="chip" data-g="koffie" data-v="2" data-color="gray" data-single="1" onclick="toggleChip(this)">2</div>
+              <div class="chip" data-g="koffie" data-v="3+" data-color="amber" data-single="1" onclick="toggleChip(this)">3+</div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Taart / koek</label>
+            <div class="chips">
+              <div class="chip" data-g="taart" data-v="ja" data-color="amber" data-single="1" onclick="toggleChip(this)">Ja</div>
+              <div class="chip" data-g="taart" data-v="nee" data-color="gray" data-single="1" onclick="toggleChip(this)">Nee</div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label">Vitamines</label>
+            <div class="chips">
+              <div class="chip" data-g="vit" data-v="chlorella" data-color="teal" onclick="toggleChip(this)">Chlorella</div>
+              <div class="chip" data-g="vit" data-v="D" data-color="teal" onclick="toggleChip(this)">D</div>
+              <div class="chip" data-g="vit" data-v="B12" data-color="teal" onclick="toggleChip(this)">B12</div>
+              <div class="chip" data-g="vit" data-v="C" data-color="teal" onclick="toggleChip(this)">C</div>
+              <div class="chip" data-g="vit" data-v="anders" data-color="gray" onclick="toggleChip(this)">Anders</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-dot dot-gray"></div>
+        <div class="section-label">Notitie</div>
+      </div>
+      <div class="card">
+        <textarea id="notitie" placeholder="Bijzonderheden, context, hoe was de dag..."></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="save-bar">
+    <button class="save-btn" id="save-btn" onclick="opslaan()">
+      <span id="save-label">Dag opslaan</span>
+    </button>
+  </div>
+</div>
+
+<div id="pane-logboek" style="display:none;">
+  <div class="content" id="logboek-inhoud" style="padding-bottom:24px;"></div>
+</div>
+
+<script>
+const scales = {};
+const chipData = {};
+let currentDate = todayKey();
+
+function todayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function parseKey(k) {
+  const [y,m,d] = k.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+function formatDate(k) {
+  return parseKey(k).toLocaleDateString('nl-NL', {weekday:'long', day:'numeric', month:'long'});
+}
+
+function formatDateShort(k) {
+  const d = parseKey(k);
+  const today = todayKey();
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yKey = yesterday.toISOString().slice(0,10);
+  if (k === today) return 'Vandaag';
+  if (k === yKey) return 'Gisteren';
+  return d.toLocaleDateString('nl-NL', {day:'numeric', month:'long'});
+}
+
+function initScales() {
+  ['slaap','energie','concentratie','geheugen','stemming','stress'].forEach(key => {
+    scales[key] = 0;
+    const el = document.getElementById('scale-' + key);
+    if (!el) return;
+    el.innerHTML = '';
+    const color = el.dataset.color;
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.className = 'scale-btn';
+      b.textContent = i;
+      b.dataset.val = i;
+      b.onclick = () => setScale(key, i, color);
+      el.appendChild(b);
+    }
+  });
+}
+
+function setScale(key, val, color) {
+  scales[key] = val;
+  const el = document.getElementById('scale-' + key);
+  if (!el) return;
+  const c = color || el.dataset.color;
+  el.querySelectorAll('.scale-btn').forEach(b => {
+    const on = parseInt(b.dataset.val) <= val;
+    b.className = 'scale-btn' + (on ? ' on-' + c : '');
+  });
+}
+
+function toggleChip(el) {
+  const g = el.dataset.g;
+  const v = el.dataset.v;
+  const color = el.dataset.color;
+  const single = el.dataset.single === '1';
+  if (single) {
+    document.querySelectorAll(`[data-g="${g}"]`).forEach(c => { c.className = 'chip'; });
+    el.classList.add('on-' + color);
+    chipData[g] = v;
+  } else {
+    if (!chipData[g]) chipData[g] = [];
+    if (el.classList.contains('on-' + color)) {
+      el.className = 'chip';
+      chipData[g] = chipData[g].filter(x => x !== v);
+    } else {
+      el.classList.add('on-' + color);
+      chipData[g].push(v);
+    }
+  }
+}
+
+function localKey(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function changeDate(delta) {
+  const dt = parseKey(currentDate);
+  dt.setDate(dt.getDate() + delta);
+  currentDate = localKey(dt);
+  updateDateDisplay();
+  laadDag(currentDate);
+}
+
+function updateDateDisplay() {
+  const short = formatDateShort(currentDate);
+  const long = parseKey(currentDate).toLocaleDateString('nl-NL', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  document.getElementById('date-label').textContent = short;
+  document.getElementById('date-sub').textContent = (short === long) ? '' : long;
+  const already = localStorage.getItem('peri_' + currentDate);
+  const btn = document.getElementById('save-btn');
+  const lbl = document.getElementById('save-label');
+  if (already) { lbl.textContent = 'Bijwerken'; btn.classList.remove('saved'); }
+  else { lbl.textContent = 'Dag opslaan'; btn.classList.remove('saved'); }
+}
+
+function resetForm() {
+  Object.keys(scales).forEach(k => setScale(k, 0, document.getElementById('scale-'+k)?.dataset.color));
+  document.querySelectorAll('.chip').forEach(c => { c.className = 'chip'; });
+  Object.keys(chipData).forEach(k => delete chipData[k]);
+  const cd = document.getElementById('cyclusdag');
+  if (cd) cd.value = '';
+  const n = document.getElementById('notitie');
+  if (n) n.value = '';
+  const bt = document.getElementById('bedtijd');
+  if (bt) bt.value = '23:00';
+  const wt = document.getElementById('wektijd');
+  if (wt) wt.value = '07:00';
+}
+
+function laadDag(key) {
+  resetForm();
+  const raw = localStorage.getItem('peri_' + key);
+  if (!raw) return;
+  try {
+    const d = JSON.parse(raw);
+    if (d.cyclusdag) document.getElementById('cyclusdag').value = d.cyclusdag;
+    if (d.bedtijd) document.getElementById('bedtijd').value = d.bedtijd;
+    if (d.wektijd) document.getElementById('wektijd').value = d.wektijd;
+    if (d.notitie) document.getElementById('notitie').value = d.notitie;
+
+    const scaleMap = {slaap: d.slaapkwaliteit, energie: d.energie, concentratie: d.concentratie, geheugen: d.geheugen, stemming: d.stemming, stress: d.stress};
+    Object.entries(scaleMap).forEach(([k,v]) => { if (v) setScale(k, v, document.getElementById('scale-'+k)?.dataset.color); });
+
+    const singles = {mens: d.mens, opvl: d.opvliegers, alc: d.alcohol, buiten: d.buiten, koffie: d.koffie, eczeem: d.eczeem, ontlasting: d.ontlasting, taart: d.taart};
+    Object.entries(singles).forEach(([g,v]) => {
+      if (v) { chipData[g] = v; document.querySelectorAll(`[data-g="${g}"][data-v="${v}"]`).forEach(c => c.classList.add('on-' + c.dataset.color)); }
+    });
+
+    const multi = {cycl: d.cycl, slaap: d.slaapverstoringen, fys: d.fysiek, cog: d.cog, emo: d.emo, vit: d.vitamines, bew: d.beweging};
+    Object.entries(multi).forEach(([g,arr]) => {
+      if (arr && arr.length) { chipData[g] = [...arr]; arr.forEach(v => document.querySelectorAll(`[data-g="${g}"][data-v="${v}"]`).forEach(c => c.classList.add('on-' + c.dataset.color))); }
+    });
+  } catch(e) {}
+}
+
+function opslaan() {
+  const data = {
+    datum: currentDate,
+    cyclusdag: document.getElementById('cyclusdag').value,
+    mens: chipData['mens'] || '',
+    cycl: chipData['cycl'] || [],
+    bedtijd: document.getElementById('bedtijd').value,
+    wektijd: document.getElementById('wektijd').value,
+    slaapkwaliteit: scales['slaap'],
+    slaapverstoringen: chipData['slaap'] || [],
+    energie: scales['energie'],
+    opvliegers: chipData['opvl'] || '',
+    fysiek: chipData['fys'] || [],
+    concentratie: scales['concentratie'],
+    geheugen: scales['geheugen'],
+    stemming: scales['stemming'],
+    stress: scales['stress'],
+    emo: chipData['emo'] || [],
+    cog: chipData['cog'] || [],
+    beweging: chipData['bew'] || [],
+    alcohol: chipData['alc'] || '',
+    buiten: chipData['buiten'] || '',
+    koffie: chipData['koffie'] || '',
+    vitamines: chipData['vit'] || [],
+    eczeem: chipData['eczeem'] || '',
+    ontlasting: chipData['ontlasting'] || '',
+    taart: chipData['taart'] || '',
+    notitie: document.getElementById('notitie').value
+  };
+  localStorage.setItem('peri_' + currentDate, JSON.stringify(data));
+  const btn = document.getElementById('save-btn');
+  const lbl = document.getElementById('save-label');
+  btn.classList.add('saved');
+  lbl.textContent = 'Opgeslagen ✓';
+  setTimeout(() => { btn.classList.remove('saved'); lbl.textContent = 'Bijwerken'; }, 2000);
+}
+
+function renderLogboek() {
+  const el = document.getElementById('logboek-inhoud');
+  const keys = Object.keys(localStorage).filter(k => k.startsWith('peri_')).sort().reverse();
+  if (!keys.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">&#128214;</div><div>Nog geen dagen ingevuld.<br>Begin vandaag!</div></div>';
+    return;
+  }
+  el.innerHTML = keys.map(k => {
+    const d = JSON.parse(localStorage.getItem(k));
+    const sc = (v, label, cls) => v ? `<span class="score-badge ${cls}">${label} ${v}/5</span>` : '';
+    const arr = (a, label) => a && a.length ? `<span class="log-badge">${label}: ${[].concat(a).join(', ')}</span>` : '';
+    const val = (v, label) => v && v !== 'geen' ? `<span class="log-badge">${label}: ${v}</span>` : '';
+    return `<div class="log-entry">
+      <div class="log-header">
+        <div>
+          <div class="log-date">${formatDate(d.datum)}</div>
+          ${d.cyclusdag ? `<div class="log-cyclusdag">Dag ${d.cyclusdag} in cyclus</div>` : ''}
+        </div>
+        <button class="del-btn" onclick="verwijder('${k}')">&#215;</button>
+      </div>
+      <div class="scores-row">
+        ${sc(d.slaapkwaliteit,'Slaap','score-teal')}${sc(d.energie,'Energie','score-rose')}${sc(d.stemming,'Stemming','score-purple')}
+      </div>
+      <div class="log-badges">
+        ${val(d.mens,'Menstruatie')}${val(d.opvliegers,'Opvliegers')}${val(d.beweging,'Beweging')}${val(d.alcohol,'Alcohol')}${val(d.buiten,'Buiten')}${val(d.koffie,'Koffie')}${val(d.eczeem,'Eczeem')}${val(d.ontlasting,'Ontlasting')}${val(d.taart,'Taart/koek')}
+        ${arr(d.slaapverstoringen,'Slaap')}${arr(d.fysiek,'Fysiek')}${arr(d.cog,'Cognitief')}${arr(d.emo,'Emotioneel')}${arr(d.vitamines,'Vitamines')}
+      </div>
+      ${d.notitie ? `<div class="log-note">${d.notitie}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function verwijder(k) {
+  if (confirm('Deze dag verwijderen?')) {
+    localStorage.removeItem(k);
+    renderLogboek();
+  }
+}
+
+function showTab(t) {
+  document.getElementById('pane-invullen').style.display = t === 'invullen' ? '' : 'none';
+  document.getElementById('pane-logboek').style.display = t === 'logboek' ? '' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0&&t==='invullen')||(i===1&&t==='logboek')));
+  if (t === 'logboek') renderLogboek();
+}
+
+initScales();
+updateDateDisplay();
+laadDag(currentDate);
+</script>
+</body>
+</html>
